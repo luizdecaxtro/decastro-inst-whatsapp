@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lojas de Castro — Instagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --amber:        #BA7517;
+  --amber-light:  #FAEEDA;
+  --amber-mid:    #FAC775;
+  --amber-dark:   #854F0B;
+  --brown-dark:   #3D1F08;
+  --cream:        #FDF6EC;
+  /* proporção 9:16 — base de referência para o CSS */
+  --w: 540px;
+  --h: 960px;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: #111;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+/* ── STAGE 9:16 ── */
+#stage {
+  width: var(--w);
+  height: var(--h);
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 40px 100px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06);
+  flex-shrink: 0;
+}
+
+/* escala automática para caber na viewport */
+@media (max-height: 980px) {
+  #stage { transform: scale(0.85); transform-origin: center center; }
+}
+@media (max-height: 840px) {
+  #stage { transform: scale(0.72); transform-origin: center center; }
+}
+@media (max-height: 720px) {
+  #stage { transform: scale(0.62); transform-origin: center center; }
+}
+
+/* ── SLIDES ── */
+.slide {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity .7s ease;
+  pointer-events: none;
+  display: flex; flex-direction: column;
+}
+.slide.active { opacity: 1; pointer-events: all; }
+
+/* ── BARRA PROGRESSO (topo — estilo Stories) ── */
+#stories-bar {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px; background: rgba(255,255,255,.2); z-index: 300;
+}
+#stories-fill {
+  height: 100%;
+  background: rgba(255,255,255,.85);
+  width: 0%;
+}
+
+/* ── CONTROLES ── */
+#controls {
+  position: absolute; bottom: 20px; right: 18px;
+  display: flex; gap: 8px; z-index: 200;
+}
+.ctrl-btn {
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.2);
+  color: #fff; width: 36px; height: 36px;
+  border-radius: 50%; cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+  transition: background .2s;
+}
+.ctrl-btn:hover { background: rgba(0,0,0,.6); }
+
+/* ── CONTADOR ── */
+#slide-counter {
+  position: absolute; bottom: 26px; left: 20px;
+  font-size: 11px; color: rgba(255,255,255,.4);
+  z-index: 200; font-weight: 500; letter-spacing: .1em;
+}
+
+/* ── BOTÃO WHATSAPP FLUTUANTE ── */
+#wa-float {
+  position: absolute;
+  top: 18px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex; align-items: center; gap: 7px;
+  background: #25D366;
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 16px 8px 12px;
+  border-radius: 30px;
+  font-size: .72rem; font-weight: 700;
+  letter-spacing: .03em;
+  box-shadow: 0 4px 18px rgba(37,211,102,.45);
+  transition: transform .2s, box-shadow .2s;
+  white-space: nowrap;
+}
+#wa-float:hover {
+  transform: translateX(-50%) scale(1.05);
+  box-shadow: 0 6px 24px rgba(37,211,102,.6);
+}
+#wa-float svg { flex-shrink: 0; }
+/* pulso animado */
+#wa-float::before {
+  content: '';
+  position: absolute; inset: -4px;
+  border-radius: 34px;
+  border: 2px solid rgba(37,211,102,.4);
+  animation: waPulse 2s ease-out infinite;
+}
+@keyframes waPulse {
+  0%   { transform: scale(1);   opacity: .7; }
+  70%  { transform: scale(1.12); opacity: 0; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+
+/* ── LINK SITE FLUTUANTE ── */
+#site-float {
+  position: absolute;
+  top: 58px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(253,246,236,.15);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  text-decoration: none;
+  padding: 5px 14px 5px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,.25);
+  font-size: .66rem; font-weight: 500;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  transition: background .2s, transform .2s;
+}
+#site-float:hover {
+  background: rgba(253,246,236,.28);
+  transform: translateX(-50%) scale(1.04);
+}
+#site-float svg { flex-shrink: 0; opacity: .8; }
+
+/* ══════════════════════════════════════
+   COMPONENTES REUTILIZÁVEIS
+══════════════════════════════════════ */
+.eyebrow {
+  font-size: .68rem; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.divider-line {
+  width: 48px; height: 2px;
+  background: var(--amber-mid);
+  margin: 14px 0;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 1 — CAPA
+══════════════════════════════════════ */
+#s1 {
+  background: linear-gradient(175deg, #1E0A02 0%, #4A2008 35%, #905510 65%, #C07818 100%);
+  align-items: center; justify-content: center; text-align: center;
+  padding: 60px 40px;
+}
+#s1::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 55%,
+    rgba(250,199,117,.12) 0%, transparent 65%);
+}
+.s1-ring {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(250,199,117,.35);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; margin-bottom: 28px;
+}
+.s1-ring::before {
+  content: ''; position: absolute; inset: 10px;
+  border-radius: 50%; border: 1px solid rgba(250,199,117,.18);
+}
+.s1-ring svg { width: 48px; height: 48px; fill: var(--amber-mid); position: relative; }
+#s1 h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem; font-weight: 900; color: #fff;
+  line-height: 1.1; letter-spacing: -.01em;
+  margin-bottom: 8px; position: relative;
+}
+#s1 .s1-sub {
+  font-size: .75rem; font-weight: 500;
+  color: var(--amber-mid); letter-spacing: .28em;
+  text-transform: uppercase; margin-bottom: 22px; position: relative;
+}
+#s1 .s1-divider {
+  width: 56px; height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--amber-mid), transparent);
+  margin: 0 auto 24px; position: relative;
+}
+#s1 .s1-tagline {
+  font-size: .95rem; color: rgba(255,255,255,.7);
+  max-width: 340px; line-height: 1.8; font-weight: 300; position: relative;
+}
+#s1 .s1-url {
+  margin-top: 32px; font-size: .78rem;
+  color: rgba(250,199,117,.5); letter-spacing: .08em; position: relative;
+}
+/* decoração de canto */
+#s1 .corner-tl, #s1 .corner-br {
+  position: absolute; width: 60px; height: 60px;
+}
+#s1 .corner-tl { top: 30px; left: 30px;
+  border-top: 1.5px solid rgba(250,199,117,.3);
+  border-left: 1.5px solid rgba(250,199,117,.3);
+}
+#s1 .corner-br { bottom: 50px; right: 30px;
+  border-bottom: 1.5px solid rgba(250,199,117,.3);
+  border-right: 1.5px solid rgba(250,199,117,.3);
+}
+
+/* ══════════════════════════════════════
+   SLIDE 2 — QUEM SOMOS
+══════════════════════════════════════ */
+#s2 { background: var(--cream); }
+.s2-header {
+  background: var(--brown-dark);
+  padding: 64px 40px 36px;
+  flex-shrink: 0;
+}
+.s2-header .eyebrow { color: var(--amber-mid); }
+.s2-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem; color: #fff; line-height: 1.2;
+}
+.s2-body {
+  flex: 1; padding: 32px 36px;
+  display: flex; flex-direction: column; justify-content: center; gap: 0;
+}
+.stat-row {
+  display: flex; align-items: center; gap: 20px;
+  padding: 22px 0;
+  border-bottom: 1px solid #E4CFA8;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6rem; font-weight: 700;
+  color: var(--amber); min-width: 84px; line-height: 1;
+}
+.stat-label strong { display: block; font-weight: 600; font-size: .92rem; color: var(--brown-dark); }
+.stat-label span { font-size: .78rem; color: #7A6040; line-height: 1.4; }
+.s2-footer {
+  padding: 20px 36px 50px;
+  font-size: .78rem; color: #9A7A55; line-height: 1.65; font-weight: 300;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 3 — MENTORIAS
+══════════════════════════════════════ */
+#s3 { background: #fff; padding: 64px 36px 50px; gap: 22px; }
+#s3 .eyebrow { color: var(--amber); }
+#s3 h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem; color: var(--brown-dark); line-height: 1.25;
+  margin-bottom: 4px;
+}
+.mc {
+  border: 1px solid #E8D5B0; border-radius: 16px;
+  padding: 22px 20px; display: flex; flex-direction: column; gap: 10px;
+  flex: 1;
+}
+.mc-icon {
+  width: 46px; height: 46px;
+  background: var(--amber-light); border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.mc-icon svg { width: 24px; height: 24px; stroke: var(--amber-dark); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mc-title { font-weight: 700; font-size: .92rem; color: var(--brown-dark); line-height: 1.35; }
+.mc-sub { font-size: .78rem; color: #7A6040; line-height: 1.6; flex: 1; }
+.mc-badge {
+  display: inline-block;
+  background: var(--amber-light); color: var(--amber-dark);
+  font-size: .65rem; font-weight: 700;
+  padding: 4px 10px; border-radius: 20px;
+  letter-spacing: .04em; align-self: flex-start;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 4 — LIVROS
+══════════════════════════════════════ */
+#s4 { background: var(--cream); padding: 64px 32px 50px; }
+#s4 .eyebrow { color: var(--amber); }
+#s4 h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem; color: var(--brown-dark);
+  margin-bottom: 20px;
+}
+.books-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  flex: 1;
+}
+.bk {
+  background: #fff; border: 1px solid #E4CFA8;
+  border-radius: 12px; padding: 16px 10px 14px;
+  text-align: center; display: flex; flex-direction: column;
+  align-items: center; gap: 7px;
+}
+.bk-icon { font-size: 1.6rem; line-height: 1; }
+.bk-title { font-size: .68rem; font-weight: 600; color: var(--brown-dark); line-height: 1.4; }
+.bk-free {
+  font-size: .6rem; font-weight: 700;
+  background: #D4F5E0; color: #1A7A40;
+  padding: 2px 7px; border-radius: 8px;
+}
+.s4-note {
+  margin-top: 16px; font-size: .72rem;
+  color: #9A7A55; line-height: 1.55; text-align: center;
+  font-style: italic;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 5 — APPS
+══════════════════════════════════════ */
+#s5 { background: #fff; padding: 64px 32px 50px; }
+#s5 .eyebrow { color: var(--amber); }
+#s5 h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem; color: var(--brown-dark);
+  margin-bottom: 20px;
+}
+.apps-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  flex: 1;
+}
+.app-card {
+  background: var(--cream); border: 1px solid #E4CFA8;
+  border-radius: 14px; padding: 18px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.app-icon-box {
+  width: 42px; height: 42px;
+  background: var(--brown-dark); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem;
+}
+.app-title { font-weight: 700; font-size: .84rem; color: var(--brown-dark); }
+.app-sub { font-size: .72rem; color: #7A6040; line-height: 1.5; flex: 1; }
+.app-free {
+  font-size: .62rem; font-weight: 700;
+  background: var(--amber-light); color: var(--amber-dark);
+  padding: 2px 8px; border-radius: 8px; align-self: flex-start;
+}
+
+/* ══════════════════════════════════════
+   SLIDE 6 — CURSOS
+══════════════════════════════════════ */
+#s6 { background: var(--cream); }
+.s6-hero {
+  background: var(--brown-dark);
+  padding: 64px 36px 32px;
+}
+.s6-hero .eyebrow { color: var(--amber-mid); }
+.s6-hero h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem; color: #fff; line-height: 1.2; margin-bottom: 10px;
+}
+.s6-hero p { font-size: .8rem; color: rgba(255,255,255,.6); line-height: 1.7; font-weight: 300; }
+.s6-list { flex: 1; padding: 24px 32px 50px; display: flex; flex-direction: column; gap: 10px; }
+.curso-row {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff; border-radius: 12px;
+  border-left: 3px solid var(--amber);
+  padding: 14px 16px;
+}
+.c-icon { font-size: 1.3rem; flex-shrink: 0; }
+.c-title { font-weight: 700; font-size: .86rem; color: var(--brown-dark); }
+.c-sub { font-size: .72rem; color: #9A7A55; margin-top: 2px; }
+
+/* ══════════════════════════════════════
+   SLIDE 7 — CTA FINAL
+══════════════════════════════════════ */
+#s7 {
+  background: linear-gradient(175deg, #2A1005, #7A4510, #C07010);
+  align-items: center; justify-content: center;
+  text-align: center; padding: 60px 40px;
+}
+#s7::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 65% 50% at 50% 58%,
+    rgba(250,199,117,.12) 0%, transparent 65%);
+}
+#s7 .s7-eyebrow {
+  font-size: .7rem; letter-spacing: .22em; font-weight: 600;
+  color: var(--amber-mid); text-transform: uppercase;
+  margin-bottom: 14px; position: relative;
+}
+#s7 h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem; color: #fff;
+  line-height: 1.15; margin-bottom: 14px; position: relative;
+}
+#s7 p {
+  color: rgba(255,255,255,.7); font-size: .9rem;
+  max-width: 360px; line-height: 1.75;
+  margin-bottom: 38px; position: relative;
+}
+.cta-col { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; position: relative; }
+.btn-wa {
+  background: #25D366; color: #fff;
+  border: none; border-radius: 14px;
+  padding: 16px 28px; font-size: .92rem; font-weight: 700;
+  cursor: pointer; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: opacity .2s, transform .15s;
+}
+.btn-wa:hover { opacity: .92; transform: translateY(-1px); }
+.btn-site {
+  background: rgba(255,255,255,.13); color: #fff;
+  border: 1px solid rgba(255,255,255,.3); border-radius: 14px;
+  padding: 16px 28px; font-size: .92rem; font-weight: 500;
+  cursor: pointer; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background .2s, transform .15s;
+}
+.btn-site:hover { background: rgba(255,255,255,.22); transform: translateY(-1px); }
+#s7 .s7-footer {
+  position: absolute; bottom: 20px;
+  font-size: .7rem; color: rgba(255,255,255,.3);
+  letter-spacing: .06em;
+}
+/* decoração de canto */
+#s7 .corner-tl, #s7 .corner-br {
+  position: absolute; width: 55px; height: 55px;
+}
+#s7 .corner-tl { top: 28px; left: 28px;
+  border-top: 1.5px solid rgba(250,199,117,.25);
+  border-left: 1.5px solid rgba(250,199,117,.25);
+}
+#s7 .corner-br { bottom: 46px; right: 28px;
+  border-bottom: 1.5px solid rgba(250,199,117,.25);
+  border-right: 1.5px solid rgba(250,199,117,.25);
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- SLIDE 1 — CAPA -->
+  <div class="slide active" id="s1">
+    <div class="corner-tl"></div>
+    <div class="corner-br"></div>
+    <div class="s1-ring">
+      <svg viewBox="0 0 44 44"><path d="M6 36V10a2 2 0 012-2h22a2 2 0 012 2v26l-6-4-6 4-6-4-6 4z"/><line x1="12" y1="16" x2="30" y2="16" stroke="#FAC775" stroke-width="2" fill="none"/><line x1="12" y1="22" x2="24" y2="22" stroke="#FAC775" stroke-width="2" fill="none"/></svg>
+    </div>
+    <h1>Lojas de<br>Castro</h1>
+    <p class="s1-sub">O Canal do Conhecimento</p>
+    <div class="s1-divider"></div>
+    <p class="s1-tagline">Livros, mentorias, cursos e aplicativos educacionais para transformar sua vida e sua carreira.</p>
+    <p class="s1-url">www.lojasdecastro.com.br</p>
+  </div>
+
+  <!-- SLIDE 2 — QUEM SOMOS -->
+  <div class="slide" id="s2">
+    <div class="s2-header">
+      <p class="eyebrow">Quem somos</p>
+      <h2>Conhecimento<br>que transforma</h2>
+    </div>
+    <div class="s2-body">
+      <div class="stat-row">
+        <div class="stat-num">12+</div>
+        <div class="stat-label"><strong>Livros publicados</strong><span>Espiritualidade, negócios,<br>tecnologia e literatura</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-num">3</div>
+        <div class="stat-label"><strong>Mentorias ativas</strong><span>Com suporte de IA<br>24 horas por dia</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-num">5+</div>
+        <div class="stat-label"><strong>APPs gratuitos</strong><span>Inglês, startup, música<br>e muito mais</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-num">∞</div>
+        <div class="stat-label"><strong>Conteúdo crescente</strong><span>Artigos, cursos e ferramentas<br>sempre novos</span></div>
+      </div>
+    </div>
+    <div class="s2-footer">
+      Prof. Luiz de Castro — Mestre em Gestão, autor e educador digital.
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — MENTORIAS -->
+  <div class="slide" id="s3">
+    <p class="eyebrow">Mentorias online</p>
+    <h2>Aprenda com quem<br>já chegou lá</h2>
+    <div class="divider-line"></div>
+    <div class="mc">
+      <div class="mc-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
+      <div class="mc-title">Mentoria das Profissões + IA</div>
+      <div class="mc-sub">5 módulos para alavancar sua carreira com Inteligência Artificial. Inclui glossário, avaliação e livro bônus.</div>
+      <span class="mc-badge">IA 24h · 5 módulos</span>
+    </div>
+    <div class="mc">
+      <div class="mc-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div class="mc-title">Mentoria das Startups</div>
+      <div class="mc-sub">Crie e valide sua startup do zero. Conteúdo prático para empreendedores com suporte especializado.</div>
+      <span class="mc-badge">IA 24h · Online</span>
+    </div>
+    <div class="mc">
+      <div class="mc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+      <div class="mc-title">MITE — Inovação Tec. em Educação</div>
+      <div class="mc-sub">Para educadores e gestores que querem inovar com tecnologia na sala de aula.</div>
+      <span class="mc-badge">+50% off · IA 24h</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 — LIVROS -->
+  <div class="slide" id="s4">
+    <p class="eyebrow">Biblioteca digital</p>
+    <h2>Mais de 12 e-books<br>para você</h2>
+    <div class="books-grid">
+      <div class="bk"><div class="bk-icon">📖</div><div class="bk-title">Palavras que Libertam</div><div class="bk-free">GRÁTIS</div></div>
+      <div class="bk"><div class="bk-icon">✡️</div><div class="bk-title">O Pentateuco</div></div>
+      <div class="bk"><div class="bk-icon">☯️</div><div class="bk-title">O Bem e o Mal</div></div>
+      <div class="bk"><div class="bk-icon">🤖</div><div class="bk-title">O Poder da IA</div></div>
+      <div class="bk"><div class="bk-icon">✍️</div><div class="bk-title">Poemas</div></div>
+      <div class="bk"><div class="bk-icon">💼</div><div class="bk-title">Negócios para Mulheres</div></div>
+      <div class="bk"><div class="bk-icon">❤️</div><div class="bk-title">Caminhos do Coração</div></div>
+      <div class="bk"><div class="bk-icon">👻</div><div class="bk-title">Mentores Espirituais</div></div>
+      <div class="bk"><div class="bk-icon">🌿</div><div class="bk-title">Elara</div></div>
+      <div class="bk"><div class="bk-icon">🌐</div><div class="bk-title">Manual de Negócios</div></div>
+      <div class="bk"><div class="bk-icon">📊</div><div class="bk-title">Estatística Sem Mistério</div></div>
+      <div class="bk"><div class="bk-icon">🏆</div><div class="bk-title">Sucesso Profissional</div></div>
+    </div>
+    <p class="s4-note">📌 "Palavras que Libertam" disponível gratuitamente — código <strong>10PQLIB22</strong></p>
+  </div>
+
+  <!-- SLIDE 5 — APPS -->
+  <div class="slide" id="s5">
+    <p class="eyebrow">APPs incríveis</p>
+    <h2>Ferramentas<br>gratuitas para você</h2>
+    <div class="divider-line"></div>
+    <div class="apps-grid">
+      <div class="app-card"><div class="app-icon-box">🇬🇧</div><div class="app-title">Inglês Iniciante</div><div class="app-sub">Aprenda pelo método de cognatos.</div><span class="app-free">Gratuito</span></div>
+      <div class="app-card"><div class="app-icon-box">🎙️</div><div class="app-title">Tradutor com Voz</div><div class="app-sub">Tradução com síntese de voz.</div><span class="app-free">Gratuito</span></div>
+      <div class="app-card"><div class="app-icon-box">🚀</div><div class="app-title">Construtor de Startup</div><div class="app-sub">Monte seu negócio com IA.</div><span class="app-free">Gratuito</span></div>
+      <div class="app-card"><div class="app-icon-box">🤖</div><div class="app-title">Agente IA Educacional</div><div class="app-sub">Assistente inteligente em tecnologia.</div><span class="app-free">Gratuito</span></div>
+      <div class="app-card"><div class="app-icon-box">🎴</div><div class="app-title">Figurinhas Educativas</div><div class="app-sub">Jogo com 4 níveis e voz.</div><span class="app-free">Gratuito</span></div>
+      <div class="app-card"><div class="app-icon-box">🎸</div><div class="app-title">Construtor de Acordes</div><div class="app-sub">Aprenda harmonia visual.</div><span class="app-free">Gratuito</span></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — CURSOS -->
+  <div class="slide" id="s6">
+    <div class="s6-hero">
+      <p class="eyebrow">Cursos estruturados</p>
+      <h2>Conteúdo didático<br>para todas as fases</h2>
+      <p>Do fundamental ao avançado — metodologia moderna, linguagem acessível.</p>
+    </div>
+    <div class="s6-list">
+      <div class="curso-row"><div class="c-icon">📐</div><div><div class="c-title">MateMágica</div><div class="c-sub">Fundamental e Médio — 4 módulos</div></div></div>
+      <div class="curso-row"><div class="c-icon">📝</div><div><div class="c-title">Português para Concursos</div><div class="c-sub">Gramática, interpretação e redação</div></div></div>
+      <div class="curso-row"><div class="c-icon">📊</div><div><div class="c-title">Curso de Estatística</div><div class="c-sub">Descritiva, Inferencial e Probabilidade</div></div></div>
+      <div class="curso-row"><div class="c-icon">💰</div><div><div class="c-title">FinançaMágica</div><div class="c-sub">Educação financeira básica e intermediária</div></div></div>
+      <div class="curso-row"><div class="c-icon">🗣️</div><div><div class="c-title">Vocábulos</div><div class="c-sub">Poder da Eloquência</div></div></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — CTA -->
+  <div class="slide" id="s7">
+    <div class="corner-tl"></div>
+    <div class="corner-br"></div>
+    <p class="s7-eyebrow">Comece agora</p>
+    <h2>Seu próximo<br>passo começa<br>aqui</h2>
+    <p>Explore os produtos ou fale diretamente com o Prof. Luiz de Castro pelo WhatsApp.</p>
+    <div class="cta-col">
+      <a class="btn-wa" href="https://wa.me/5598984193807" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.852L0 24l6.335-1.508A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.66-.497-5.197-1.367l-.372-.22-3.762.896.952-3.668-.241-.386A9.938 9.938 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Falar no WhatsApp
+      </a>
+      <a class="btn-site" href="https://www.lojasdecastro.com.br" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        Visitar o site
+      </a>
+    </div>
+    <p class="s7-footer">lojasdecastro.com.br · (98) 98419-3807</p>
+  </div>
+
+  <!-- BOTÃO WHATSAPP FLUTUANTE -->
+  <a id="wa-float" href="https://wa.me/5598984193807" target="_blank">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.852L0 24l6.335-1.508A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.66-.497-5.197-1.367l-.372-.22-3.762.896.952-3.668-.241-.386A9.938 9.938 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+    </svg>
+    Me chama no ZAP!
+  </a>
+
+  <!-- LINK SITE FLUTUANTE -->
+  <a id="site-float" href="https://www.lojasdecastro.com.br" target="_blank">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+    www.lojasdecastro.com.br
+  </a>
+
+  <!-- BARRA ESTILO STORIES -->
+  <div id="stories-bar"><div id="stories-fill"></div></div>
+
+  <!-- CONTROLES -->
+  <div id="controls">
+    <button class="ctrl-btn" title="Anterior" onclick="manualNav(-1)">&#8592;</button>
+    <button class="ctrl-btn" id="btn-play" title="Pausar" onclick="togglePause()">&#10074;&#10074;</button>
+    <button class="ctrl-btn" title="Próximo" onclick="manualNav(1)">&#8594;</button>
+  </div>
+
+  <div id="slide-counter">1 / 7</div>
+
+</div><!-- #stage -->
+
+<script>
+const SLIDES = document.querySelectorAll('.slide');
+const N = SLIDES.length;
+const PAUSE_AFTER = 1500;
+let cur = 0, paused = false, timer = null, keepAlive = null;
+
+const narratives = [
+  "Bem-vindo às Lojas de Castro — O Canal do Conhecimento! Um portal completo com livros, mentorias, cursos e aplicativos educacionais para transformar sua vida e sua carreira.",
+  "Somos o portal do Professor Luiz de Castro — Mestre em Gestão, autor de mais de doze livros e criador de mentorias inovadoras que unem sabedoria, tecnologia e Inteligência Artificial.",
+  "Temos três mentorias online completas: Mentoria das Profissões com Inteligência Artificial, com cinco módulos; Mentoria das Startups para empreendedores; e a MITE, Mentoria de Inovação Tecnológica em Educação. Todas com suporte de IA vinte e quatro horas por dia.",
+  "Nossa biblioteca conta com mais de doze e-books em espiritualidade, negócios, tecnologia, literatura e autoconhecimento. E há um livro gratuito esperando por você: Palavras que Libertam.",
+  "Os APPs Incríveis são ferramentas totalmente gratuitas: inglês por cognatos, tradutor com voz, construtor de startup com IA, agente educacional, jogo de figurinhas e construtor de acordes musicais.",
+  "Nossos cursos cobrem matemática do fundamental ao médio, português para concursos, estatística, educação financeira e vocabulário. Conteúdo didático, moderno e acessível para todas as idades.",
+  "Pronto para começar? Clique no botão verde para falar pelo WhatsApp, ou visite nosso site em lojas de castro ponto com ponto B R. Estamos aqui para você!"
+];
+
+let voices = [];
+function loadVoices(){ voices = window.speechSynthesis.getVoices(); }
+if(window.speechSynthesis){ loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+function startKeepAlive(){
+  stopKeepAlive();
+  keepAlive = setInterval(()=>{
+    if(window.speechSynthesis.speaking && !window.speechSynthesis.paused){
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    }
+  }, 10000);
+}
+function stopKeepAlive(){ clearInterval(keepAlive); keepAlive = null; }
+
+/* barra de progresso via rAF */
+let progStart = 0, progDuration = 0, progRAF = null;
+function startProgress(ms){
+  cancelAnimationFrame(progRAF);
+  progDuration = ms; progStart = performance.now();
+  const bar = document.getElementById('stories-fill');
+  bar.style.width = '0%';
+  function step(now){
+    const pct = Math.min(100, ((now - progStart) / progDuration) * 100);
+    bar.style.width = pct + '%';
+    if(pct < 100) progRAF = requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function stopProgress(){ cancelAnimationFrame(progRAF); }
+
+function speak(text){
+  return new Promise(resolve => {
+    if(!window.speechSynthesis){ resolve(); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'pt-BR'; u.rate = 0.88; u.pitch = 1.05;
+    const francisca = voices.find(v => v.name.toLowerCase().includes('francisca'));
+    const ptBR      = voices.find(v => v.lang === 'pt-BR' || v.lang === 'pt_BR');
+    if(francisca) u.voice = francisca;
+    else if(ptBR)  u.voice = ptBR;
+    u.onend   = () => { stopKeepAlive(); resolve(); };
+    u.onerror = () => { stopKeepAlive(); resolve(); };
+    startKeepAlive();
+    window.speechSynthesis.speak(u);
+  });
+}
+
+async function goTo(n, autoplay){
+  clearTimeout(timer);
+  stopProgress();
+  SLIDES[cur].classList.remove('active');
+  cur = ((n % N) + N) % N;
+  SLIDES[cur].classList.add('active');
+  document.getElementById('slide-counter').textContent = (cur+1) + ' / ' + N;
+
+  if(paused){ return; }
+
+  startProgress(99999);
+  await speak(narratives[cur]);
+  if(paused) return;
+
+  startProgress(PAUSE_AFTER);
+  if(autoplay){
+    timer = setTimeout(()=>{ if(!paused) goTo(cur + 1, true); }, PAUSE_AFTER);
+  }
+}
+
+function togglePause(){
+  paused = !paused;
+  const btn = document.getElementById('btn-play');
+  if(paused){
+    clearTimeout(timer); stopProgress(); stopKeepAlive();
+    btn.innerHTML = '&#9654;';
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+  } else {
+    btn.innerHTML = '&#10074;&#10074;';
+    goTo(cur, true);
+  }
+}
+
+function manualNav(dir){
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  stopKeepAlive(); clearTimeout(timer);
+  goTo(cur + dir, !paused);
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'){ e.preventDefault(); manualNav(1); }
+  if(e.key==='ArrowLeft') { e.preventDefault(); manualNav(-1); }
+  if(e.key===' ')          { e.preventDefault(); togglePause(); }
+});
+
+goTo(0, true);
+</script>
+</body>
+</html>
